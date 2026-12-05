@@ -1,0 +1,4 @@
+* { box-sizing: border-box; }
+html { min-width: 320px; background: #f7f8fc; }
+body { margin: 0; font-family: 'DM Sans', 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+button, input, textarea { font: inherit; }
