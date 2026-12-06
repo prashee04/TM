@@ -1,4 +1,3 @@
-
 require('dotenv').config();
 
 const express = require('express');
@@ -13,18 +12,35 @@ const {
 
 const app = express();
 
-// Middleware
+// Allowed Origins
+const allowedOrigins = [
+  'http://localhost:3000',
+  process.env.CLIENT_ORIGIN
+].filter(Boolean);
+
+// CORS Middleware
 app.use(
   cors({
-    origin: process.env.CLIENT_ORIGIN || 'http://localhost:3000',
-    credentials: true
+    origin: allowedOrigins,
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
   })
 );
 
+// Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Health check API
+// Root API
+app.get('/', (_req, res) => {
+  res.status(200).json({
+    status: 'success',
+    message: 'Task Manager API is running successfully'
+  });
+});
+
+// Health Check API
 app.get('/api/health', (_req, res) => {
   res.status(200).json({
     status: 'ok',
@@ -52,19 +68,17 @@ const MONGO_URI = process.env.MONGO_URI;
 // Start Server
 const startServer = async () => {
   try {
-    // Validate MongoDB URI
     if (!MONGO_URI) {
-      throw new Error('MONGO_URI is missing in the .env file');
+      throw new Error('MONGO_URI is missing');
     }
 
-    // Connect to MongoDB
     await mongoose.connect(MONGO_URI);
 
     console.log('MongoDB connected successfully');
 
-    // Start Express Server
-    app.listen(PORT, () => {
+    app.listen(PORT, '0.0.0.0', () => {
       console.log(`Task Manager API listening on port ${PORT}`);
+      console.log(`Allowed Origins: ${allowedOrigins.join(', ')}`);
       console.log(`Health Check: http://localhost:${PORT}/api/health`);
     });
 
@@ -74,7 +88,6 @@ const startServer = async () => {
   }
 };
 
-// Start only when executed directly
 if (require.main === module) {
   startServer();
 }
